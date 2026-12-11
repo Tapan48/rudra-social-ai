@@ -6,7 +6,7 @@ useDefault = true
 [[rules]]
 id = "openai-api-key"
 description = "OpenAI API key"
-regex = '''sk-(proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,}'''
+regex = '''\bsk-(proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,}'''
 keywords = ["sk-"]
 
 [[rules]]
@@ -15,11 +15,15 @@ description = "Postgres connection string with embedded password"
 regex = '''postgres(ql)?(\+[a-z0-9]+)?://[^:\s/]+:[^@\s]+@[^\s'"]+'''
 keywords = ["postgres"]
 
-[allowlist]
-description = "Local docker-compose dev credentials and test fixtures only"
+[[allowlists]]
+description = "Local docker-compose dev credentials (rudra:rudra) only"
+regexTarget = "match"
 regexes = [
-  '''postgres(ql)?(\+[a-z0-9]+)?://rudra:rudra@''',
+  '''postgres(ql)?(\+[a-z0-9]+)?://rudra:rudra@(localhost|db|127\.0\.0\.1)''',
 ]
+
+[[allowlists]]
+description = "Env template contains placeholders only"
 paths = [
-  '''\.env\.example$''',
+  '''(^|/)\.env\.example$''',
 ]
