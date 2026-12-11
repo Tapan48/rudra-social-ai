@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.errors import register_error_handlers
-from app.routers import auth, businesses, health, internal, jobs, posts
+from app.routers import auth, businesses, dashboard, health, internal, jobs, posts
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -31,7 +31,15 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     register_error_handlers(app)
-    for r in (health.router, auth.router, businesses.router, posts.router, jobs.router, internal.router):
+    for r in (
+        health.router,
+        auth.router,
+        businesses.router,
+        posts.router,
+        jobs.router,
+        dashboard.router,
+        internal.router,
+    ):
         app.include_router(r, prefix="/api")
     return app
 

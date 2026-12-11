@@ -290,3 +290,12 @@ class Page[T](BaseModel):
     total: int
     page: int
     page_size: int
+
+
+class DashboardOut(BaseModel):
+    totals: dict[str, int]
+    posts_by_status: dict[str, int]
+    jobs_by_status: dict[str, int]
+    publish_trend: list[dict]
+    upcoming: list[PostOut]
+    recent_jobs: list[JobDetailOut]
