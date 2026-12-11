@@ -95,3 +95,57 @@ def business(db, user):
     db.add(b)
     db.commit()
     return b
+
+
+@pytest.fixture
+def fake_ai(monkeypatch):
+    """Replace the OpenAI-backed pipeline with a deterministic fake."""
+    from app.ai import graph as ai
+    from tests.fakes import content
+
+    calls = []
+
+    def _gen(brief, *, instruction=None, previous=None):
+        calls.append({"brief": brief, "instruction": instruction, "previous": previous})
+        text = "Shorter fresh coffee post ☕" if instruction else "Fresh coffee every morning ☕"
+        flags = (
+            []
+            if "clean" in brief.topic or instruction
+            else [
+                {
+                    "text": "best",
+                    "reason": "Unverifiable superlative",
+                    "severity": "medium",
+                    "source": "rules",
+                }
+            ]
+        )
+        return ai.GenerationResult(content=content(text), flags=flags, auto_revised=False, model="fake")
+
+    monkeypatch.setattr(ai, "generate_content", _gen)
+    return calls
+
+
+@pytest.fixture
+def make_post(client, auth, business, fake_ai):
+    """Create a post through the API; optionally approve it."""
+
+    def _make(approve: bool = False, **kw) -> dict:
+        body = {
+            "business_id": str(business.id),
+            "topic": "Monday coffee",
+            "audience": "Office workers",
+            "tone": "friendly",
+            "platforms": ["instagram", "facebook"],
+            **kw,
+        }
+        res = client.post("/api/posts/generate", headers=auth, json=body)
+        assert res.status_code == 201, res.text
+        post = res.json()
+        if approve:
+            res = client.post(f"/api/posts/{post['id']}/approve", headers=auth, json={})
+            assert res.status_code == 200, res.text
+            post = res.json()
+        return post
+
+    return _make
