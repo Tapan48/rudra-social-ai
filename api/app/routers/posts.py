@@ -15,10 +15,12 @@ from app.schemas import (
     PostDetailOut,
     PostEditIn,
     PostOut,
+    PublishIn,
     RegenerateIn,
     RejectIn,
+    SimulateFailureIn,
 )
-from app.services import approval_service, post_service
+from app.services import approval_service, post_service, publish_service
 from app.services.access import get_business, get_post
 from app.services.serializers import post_detail_out, post_out
 
@@ -102,3 +104,30 @@ def reject(post_id: uuid.UUID, body: RejectIn, db: DbSession, user: CurrentUser)
     """Reject with a reason. The post can then be edited/regenerated and resubmitted."""
     post = get_post(db, user, post_id, for_update=True)
     return post_detail_out(approval_service.reject(db, user, post, body.comment))
+
+
+@router.post("/{post_id}/publish", response_model=PostDetailOut, status_code=http_status.HTTP_202_ACCEPTED)
+def publish(post_id: uuid.UUID, body: PublishIn, db: DbSession, user: CurrentUser) -> PostDetailOut:
+    """Publish now or schedule. Only approved posts; creates one idempotent background job per platform."""
+    post = get_post(db, user, post_id, for_update=True)
+    post, _ = publish_service.request_publish(db, user, post, body)
+    db.refresh(post)
+    return post_detail_out(post)
+
+
+@router.post("/{post_id}/cancel-schedule", response_model=PostDetailOut)
+def cancel_schedule(post_id: uuid.UUID, db: DbSession, user: CurrentUser) -> PostDetailOut:
+    """Cancel jobs that have not started yet."""
+    post = get_post(db, user, post_id, for_update=True)
+    return post_detail_out(publish_service.cancel_scheduled(db, user, post))
+
+
+@router.put("/{post_id}/simulate-failure", response_model=PostDetailOut)
+def simulate_failure(
+    post_id: uuid.UUID, body: SimulateFailureIn, db: DbSession, user: CurrentUser
+) -> PostDetailOut:
+    """Demo helper: make the MOCK provider fail for this post to showcase retries."""
+    post = get_post(db, user, post_id, for_update=True)
+    post.simulate_failure = body.enabled
+    db.commit()
+    return post_detail_out(post)
