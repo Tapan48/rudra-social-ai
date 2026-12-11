@@ -19,7 +19,7 @@ services:
       POSTGRES_USER: rudra
       POSTGRES_PASSWORD: rudra
       POSTGRES_DB: rudra
-    ports: ["5432:5432"]
+    ports: ["5433:5432"]  # 5433 on the host avoids clashing with a local Postgres
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U rudra -d rudra"]
