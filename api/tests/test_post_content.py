@@ -1,33 +1,6 @@
-import pytest
 
 from app.ai import graph as ai
 from app.errors import AppError
-from tests.fakes import content
-
-
-@pytest.fixture
-def fake_ai(monkeypatch):
-    calls = []
-
-    def _gen(brief, *, instruction=None, previous=None):
-        calls.append({"brief": brief, "instruction": instruction, "previous": previous})
-        text = "Shorter fresh coffee post ☕" if instruction else "Fresh coffee every morning ☕"
-        flags = (
-            []
-            if "clean" in brief.topic or instruction
-            else [
-                {
-                    "text": "best",
-                    "reason": "Unverifiable superlative",
-                    "severity": "medium",
-                    "source": "rules",
-                }
-            ]
-        )
-        return ai.GenerationResult(content=content(text), flags=flags, auto_revised=False, model="fake")
-
-    monkeypatch.setattr(ai, "generate_content", _gen)
-    return calls
 
 
 def _generate(client, auth, business, **kw):

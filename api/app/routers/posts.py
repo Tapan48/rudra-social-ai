@@ -8,8 +8,17 @@ from sqlalchemy.orm import selectinload
 
 from app.deps import CurrentUser, DbSession
 from app.models import Business, Post, PostStatus
-from app.schemas import GenerateIn, Page, PostDetailOut, PostEditIn, PostOut, RegenerateIn
-from app.services import post_service
+from app.schemas import (
+    ApprovalIn,
+    GenerateIn,
+    Page,
+    PostDetailOut,
+    PostEditIn,
+    PostOut,
+    RegenerateIn,
+    RejectIn,
+)
+from app.services import approval_service, post_service
 from app.services.access import get_business, get_post
 from app.services.serializers import post_detail_out, post_out
 
@@ -72,3 +81,24 @@ def edit(post_id: uuid.UUID, body: PostEditIn, db: DbSession, user: CurrentUser)
     """Manually edit content. Creates a new version, re-validates claims and resets approval."""
     post = get_post(db, user, post_id, for_update=True)
     return post_detail_out(post_service.edit_post(db, user, post, body))
+
+
+@router.post("/{post_id}/submit", response_model=PostDetailOut)
+def submit(post_id: uuid.UUID, body: ApprovalIn, db: DbSession, user: CurrentUser) -> PostDetailOut:
+    """Send a draft for review."""
+    post = get_post(db, user, post_id, for_update=True)
+    return post_detail_out(approval_service.submit(db, user, post, body.comment))
+
+
+@router.post("/{post_id}/approve", response_model=PostDetailOut)
+def approve(post_id: uuid.UUID, body: ApprovalIn, db: DbSession, user: CurrentUser) -> PostDetailOut:
+    """Explicitly approve the *current version*. Required before any publishing."""
+    post = get_post(db, user, post_id, for_update=True)
+    return post_detail_out(approval_service.approve(db, user, post, body.comment))
+
+
+@router.post("/{post_id}/reject", response_model=PostDetailOut)
+def reject(post_id: uuid.UUID, body: RejectIn, db: DbSession, user: CurrentUser) -> PostDetailOut:
+    """Reject with a reason. The post can then be edited/regenerated and resubmitted."""
+    post = get_post(db, user, post_id, for_update=True)
+    return post_detail_out(approval_service.reject(db, user, post, body.comment))
