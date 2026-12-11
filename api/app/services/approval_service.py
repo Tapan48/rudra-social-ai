@@ -69,9 +69,21 @@ def reject(db: Session, user: User, post: Post, comment: str) -> Post:
     return post
 
 
+# Statuses in which an approved version may still get *additional* platform jobs.
+# (Duplicates for an already-queued platform are blocked by the idempotency key.)
+POST_APPROVAL_STATUSES = {
+    PostStatus.APPROVED,
+    PostStatus.SCHEDULED,
+    PostStatus.PUBLISHING,
+    PostStatus.PUBLISHED,
+    PostStatus.PARTIALLY_FAILED,
+    PostStatus.FAILED,
+}
+
+
 def ensure_publishable(post: Post) -> None:
     """Guard used by the publisher: only an explicitly approved, unchanged version may publish."""
-    if post.status != PostStatus.APPROVED or post.approved_version != post.version:
+    if post.approved_version != post.version or post.status not in POST_APPROVAL_STATUSES:
         raise Conflict(
             "NOT_APPROVED",
             "Only approved posts can be published. Approve the current version first.",
