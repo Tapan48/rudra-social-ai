@@ -1,0 +1,60 @@
+# Local, fully reproducible stack: Postgres + API + background worker + web UI.
+# Usage:  cp .env.example .env  (add OPENAI_API_KEY)  &&  docker compose up --build
+name: rudra-social-ai
+
+x-api-env: &api-env
+  APP_ENV: development
+  DATABASE_URL: postgresql+psycopg://rudra:rudra@db:5432/rudra
+  JWT_SECRET: ${JWT_SECRET:-local-dev-secret-change-me}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+  QUEUE_BACKEND: local
+  MOCK_FAILURE_RATE: ${MOCK_FAILURE_RATE:-0}
+  CORS_ORIGINS: http://localhost:3000
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: rudra
+      POSTGRES_PASSWORD: rudra
+      POSTGRES_DB: rudra
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rudra -d rudra"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./api
+    environment: *api-env
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request;urllib.request.urlopen('http://localhost:8000/api/health')\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  worker:
+    build: ./api
+    command: ["python", "worker.py"]
+    environment: *api-env
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports: ["3000:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  pgdata:
