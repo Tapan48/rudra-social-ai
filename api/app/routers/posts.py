@@ -2,13 +2,15 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Query
+from fastapi import status as http_status
 from sqlalchemy import or_, select
 from sqlalchemy.orm import selectinload
 
 from app.deps import CurrentUser, DbSession
 from app.models import Business, Post, PostStatus
-from app.schemas import Page, PostDetailOut, PostOut
-from app.services.access import get_post
+from app.schemas import GenerateIn, Page, PostDetailOut, PostEditIn, PostOut, RegenerateIn
+from app.services import post_service
+from app.services.access import get_business, get_post
 from app.services.serializers import post_detail_out, post_out
 
 router = APIRouter(prefix="/posts", tags=["posts"])
@@ -49,3 +51,24 @@ def list_posts(
 @router.get("/{post_id}", response_model=PostDetailOut)
 def get_post_detail(post_id: uuid.UUID, db: DbSession, user: CurrentUser) -> PostDetailOut:
     return post_detail_out(get_post(db, user, post_id))
+
+
+@router.post("/generate", response_model=PostDetailOut, status_code=http_status.HTTP_201_CREATED)
+def generate(body: GenerateIn, db: DbSession, user: CurrentUser) -> PostDetailOut:
+    """Generate a new draft post with AI (caption, hashtags, CTA) and validate its claims."""
+    business = get_business(db, user, body.business_id)
+    return post_detail_out(post_service.generate_post(db, user, business, body))
+
+
+@router.post("/{post_id}/regenerate", response_model=PostDetailOut)
+def regenerate(post_id: uuid.UUID, body: RegenerateIn, db: DbSession, user: CurrentUser) -> PostDetailOut:
+    """Regenerate content, optionally steering it with an instruction (e.g. "make it shorter")."""
+    post = get_post(db, user, post_id, for_update=True)
+    return post_detail_out(post_service.regenerate_post(db, user, post, body.instruction))
+
+
+@router.patch("/{post_id}", response_model=PostDetailOut)
+def edit(post_id: uuid.UUID, body: PostEditIn, db: DbSession, user: CurrentUser) -> PostDetailOut:
+    """Manually edit content. Creates a new version, re-validates claims and resets approval."""
+    post = get_post(db, user, post_id, for_update=True)
+    return post_detail_out(post_service.edit_post(db, user, post, body))
