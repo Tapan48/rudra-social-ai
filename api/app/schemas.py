@@ -282,7 +282,7 @@ class PostOut(ORM):
 class PostDetailOut(PostOut):
     versions: list[PostVersionOut] = []
     approval_events: list[ApprovalEventOut] = []
-    jobs: list[JobOut] = []
+    jobs: list[JobDetailOut] = []
 
 
 class Page[T](BaseModel):
