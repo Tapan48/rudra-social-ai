@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     app_env: Literal["development", "test", "production"] = "development"
 
     # --- database ---
-    database_url: str = "postgresql+psycopg://rudra:rudra@localhost:5432/rudra"
+    database_url: str = "postgresql+psycopg://rudra:rudra@localhost:5433/rudra"
 
     # --- auth ---
     jwt_secret: str = "dev-only-change-me"
