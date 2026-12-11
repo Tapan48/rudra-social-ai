@@ -1,0 +1,25 @@
+title = "rudra-social-ai gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "openai-api-key"
+description = "OpenAI API key"
+regex = '''sk-(proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,}'''
+keywords = ["sk-"]
+
+[[rules]]
+id = "postgres-url-with-password"
+description = "Postgres connection string with embedded password"
+regex = '''postgres(ql)?(\+[a-z0-9]+)?://[^:\s/]+:[^@\s]+@[^\s'"]+'''
+keywords = ["postgres"]
+
+[allowlist]
+description = "Local docker-compose dev credentials and test fixtures only"
+regexes = [
+  '''postgres(ql)?(\+[a-z0-9]+)?://rudra:rudra@''',
+]
+paths = [
+  '''\.env\.example$''',
+]
