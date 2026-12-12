@@ -167,7 +167,7 @@ def refresh_post_status(db: Session, post: Post) -> None:
 
 
 def sweep(db: Session, *, reenqueue_due: bool) -> dict:
-    """Safety net, run every minute.
+    """Safety net, run every 5 minutes (QStash schedule) and daily (Vercel Cron).
 
     - Releases jobs stuck in `processing` (worker crashed mid-flight).
     - (QStash mode) re-enqueues due jobs whose trigger was lost (enqueue failed).
