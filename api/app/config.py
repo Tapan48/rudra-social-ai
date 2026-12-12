@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import AliasChoices, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -35,7 +35,10 @@ class Settings(BaseSettings):
     job_max_attempts: int = 3
     job_backoff_base_seconds: int = 30
     job_stuck_after_seconds: int = 300
-    internal_cron_secret: str = ""  # optional bearer for /internal/sweep via Vercel Cron
+    # Bearer secret for /internal/setup and /internal/sweep. Vercel Cron sends CRON_SECRET automatically.
+    internal_cron_secret: str = Field(
+        default="", validation_alias=AliasChoices("INTERNAL_CRON_SECRET", "CRON_SECRET")
+    )
 
     # --- mock provider ---
     mock_failure_rate: float = Field(default=0.0, ge=0.0, le=1.0)

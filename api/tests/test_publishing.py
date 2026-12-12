@@ -227,3 +227,10 @@ def test_internal_sweep_accepts_cron_secret(client, monkeypatch):
     assert client.get("/api/internal/sweep", headers={"Authorization": "Bearer wrong"}).status_code == 401
     res = client.get("/api/internal/sweep", headers={"Authorization": "Bearer cron-secret-123"})
     assert res.status_code == 200 and res.json() == {"released_stuck": 0, "reenqueued": 0}
+
+
+def test_setup_requires_cron_secret(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "internal_cron_secret", "")
+    assert client.post("/api/internal/setup").status_code == 401  # disabled when no secret configured
+    monkeypatch.setattr(get_settings(), "internal_cron_secret", "s3cret-value")
+    assert client.post("/api/internal/setup", headers={"Authorization": "Bearer nope"}).status_code == 401
