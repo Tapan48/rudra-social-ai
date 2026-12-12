@@ -60,7 +60,7 @@ rudra/
 ├── .env.example
 ├── .github/workflows/ci.yml    # pytest + web lint/build
 ├── api/
-│   ├── api/index.py            # Vercel entrypoint (exports app)
+│   ├── vercel.json             # FastAPI preset: app/main.py is the entrypoint
 │   ├── vercel.json
 │   ├── requirements.txt
 │   ├── Dockerfile
