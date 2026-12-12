@@ -1,11 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "api/index.py": {
+    "app/main.py": {
       "maxDuration": 60,
       "excludeFiles": "{tests/**,.venv/**,**/__pycache__/**,.pytest_cache/**,.ruff_cache/**}"
     }
   },
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }],
   "crons": [{ "path": "/api/internal/sweep", "schedule": "0 3 * * *" }]
 }
