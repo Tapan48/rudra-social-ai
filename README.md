@@ -6,7 +6,7 @@
 |---|---|
 | 🌐 **Live app** | **https://rudra-social-ai.vercel.app** |
 | ⚙️ **API docs (OpenAPI)** | https://rudra-social-ai.vercel.app/api/docs |
-| 🔑 **Demo login** | Shared privately with the reviewers |
+| 🔑 **Demo login** | — |
 | 🎬 **Demo video** | Shared with the submission email |
 
 > ⚠️ **Publishing uses a clearly labelled MOCK provider.** Nothing is posted to real Facebook or Instagram accounts. The mock behaves like a real API: it adds latency, honours idempotency keys and can inject failures, and it sits behind a provider interface that a Meta Graph API client can implement.
