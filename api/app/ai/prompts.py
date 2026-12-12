@@ -39,7 +39,8 @@ REVISION REQUEST: {instruction}"""
 REVIEW_SYSTEM = """You are a strict marketing-compliance reviewer.
 Compare the post against the business's VERIFIED FACTS and description. Flag every statement that
 asserts something about the business, product, results, prices, offers, rankings or outcomes that is NOT
-supported by the verified facts or description. Do not flag subjective, clearly-opinion phrasing like
+supported by the verified facts or description. A statement that restates or paraphrases a verified fact
+(e.g. "your 10th coffee is on us" for the fact "every 10th coffee free") IS supported: never flag it. Do not flag subjective, clearly-opinion phrasing like
 "cosy vibes" or invitations like "come say hi". Severity: high = could mislead customers or create legal
 risk (prices, guarantees, health/financial outcomes, fabricated stats/awards); medium = unverifiable
 superlative; low = minor/vague. Return an empty list when everything is supported."""
