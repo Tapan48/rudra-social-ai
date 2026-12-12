@@ -1,13 +1,15 @@
 """Idempotent seed: demo user + two demo businesses.  Run: python -m app.seed"""
 
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.db import SessionLocal
 from app.models import Business, Tone, User
-from app.security import hash_password
+from app.security import hash_password, verify_password
 
-DEMO_EMAIL = "demo@rudra.ai"
-DEMO_PASSWORD = "Demo@12345"
+# Login used before credentials moved to env vars; an existing account under it is migrated.
+LEGACY_DEMO_EMAIL = "demo@rudra.ai"
 
 BUSINESSES = [
     {
@@ -46,19 +48,37 @@ BUSINESSES = [
 ]
 
 
+def seed_demo(db: Session, email: str, password: str) -> User:
+    """Create or update the demo user so it matches the configured credentials, then add demo businesses.
+
+    Changing DEMO_EMAIL / DEMO_PASSWORD and re-running the seed rotates the login in place: the
+    existing demo account (and its posts) moves to the new email and the old password stops working.
+    """
+    email = email.strip().lower()
+    user = db.scalar(select(User).where(User.email == email))
+    if user is None and email != LEGACY_DEMO_EMAIL:
+        user = db.scalar(select(User).where(User.email == LEGACY_DEMO_EMAIL))
+        if user is not None:
+            user.email = email
+    if user is None:
+        user = User(email=email, name="Demo Marketer", password_hash=hash_password(password))
+        db.add(user)
+        db.flush()
+    elif not verify_password(password, user.password_hash):
+        user.password_hash = hash_password(password)
+    existing = set(db.scalars(select(Business.name).where(Business.owner_id == user.id)))
+    for data in BUSINESSES:
+        if data["name"] not in existing:
+            db.add(Business(owner_id=user.id, **data))
+    db.commit()
+    return user
+
+
 def run() -> None:
+    settings = get_settings()
     with SessionLocal() as db:
-        user = db.scalar(select(User).where(User.email == DEMO_EMAIL))
-        if user is None:
-            user = User(email=DEMO_EMAIL, name="Demo Marketer", password_hash=hash_password(DEMO_PASSWORD))
-            db.add(user)
-            db.flush()
-        existing = set(db.scalars(select(Business.name).where(Business.owner_id == user.id)))
-        for data in BUSINESSES:
-            if data["name"] not in existing:
-                db.add(Business(owner_id=user.id, **data))
-        db.commit()
-        print(f"Seeded demo user {DEMO_EMAIL} and {len(BUSINESSES)} businesses")
+        seed_demo(db, settings.demo_email, settings.demo_password)
+    print(f"Seeded demo user and {len(BUSINESSES)} businesses")
 
 
 if __name__ == "__main__":

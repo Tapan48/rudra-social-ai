@@ -10,12 +10,10 @@ import { Field, Input } from "@/components/ui/form";
 import { api, session } from "@/lib/api";
 import { errorMessage } from "@/lib/utils";
 
-const DEMO = { email: "demo@rudra.ai", password: "Demo@12345" };
-
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState(DEMO.email);
-  const [password, setPassword] = useState(DEMO.password);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -67,7 +65,7 @@ export default function LoginPage() {
         <form onSubmit={signIn} className="w-full max-w-sm space-y-5">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
-            <p className="mt-1 text-sm text-slate-500">Use the demo account to explore the platform.</p>
+            <p className="mt-1 text-sm text-slate-500">Sign in with the demo account details you were given.</p>
           </div>
           <Field label="Email" htmlFor="email">
             <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
@@ -86,12 +84,6 @@ export default function LoginPage() {
           <Button type="submit" className="w-full" loading={loading}>
             Sign in
           </Button>
-          <div className="rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-600">
-            <p className="font-medium text-slate-800">Demo credentials</p>
-            <p className="mt-1 font-mono">
-              {DEMO.email} / {DEMO.password}
-            </p>
-          </div>
         </form>
       </div>
     </div>

@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     # --- auth ---
     jwt_secret: str = "dev-only-change-me"
     jwt_expire_minutes: int = 60 * 24
+    # Demo account created by the seed. Override both in production; the defaults are for local dev and tests.
+    demo_email: str = "demo@rudra.ai"
+    demo_password: str = "Demo@12345"
 
     # --- AI ---
     openai_api_key: str = ""
