@@ -6,7 +6,7 @@
 |---|---|
 | 🌐 **Live app** | **https://rudra-social-ai.vercel.app** |
 | ⚙️ **API docs (OpenAPI)** | https://rudra-social-ai.vercel.app/api/docs |
-| 🔑 **Demo login** | `demo@rudra.ai` / `Demo@12345` |
+| 🔑 **Demo login** | Shared privately with the reviewers |
 | 🎬 **Demo video** | Shared with the submission email |
 
 > ⚠️ **Publishing uses a clearly labelled MOCK provider.** Nothing is posted to real Facebook or Instagram accounts. The mock behaves like a real API: it adds latency, honours idempotency keys and can inject failures, and it sits behind a provider interface that a Meta Graph API client can implement.
@@ -159,7 +159,7 @@ All routes are under `/api` and documented at **`/api/docs`**. Errors use a sing
 ```bash
 cp .env.example .env          # add OPENAI_API_KEY
 docker compose up --build
-# web  → http://localhost:3000   (demo@rudra.ai / Demo@12345)
+# web  → http://localhost:3000   (log in with DEMO_EMAIL / DEMO_PASSWORD from .env)
 # api  → http://localhost:8000/api/docs
 ```
 Compose runs Postgres, the API (migrates and seeds on start), the **background worker** and the web app.
@@ -187,6 +187,7 @@ cd ../web && pnpm install && pnpm dev         # web on :3000
 | `QSTASH_TOKEN`, `QSTASH_URL` | api | QStash publishing |
 | `QSTASH_CURRENT_SIGNING_KEY`, `QSTASH_NEXT_SIGNING_KEY` | api | Verify QStash callbacks |
 | `API_PUBLIC_URL` | api | Public base URL that QStash calls back |
+| `DEMO_EMAIL`, `DEMO_PASSWORD` | api | Demo account login created by the seed; re-running setup rotates it |
 | `CRON_SECRET` | api | Bearer secret for setup, sweep and cron endpoints |
 | `MOCK_FAILURE_RATE` | api | 0–1 random transient failure rate of the mock provider |
 | `CORS_ORIGINS` | api | Comma-separated allowed origins |
