@@ -1,6 +1,8 @@
 import type { Business, Dashboard, Job, Page, Post, PostDetail, User } from "./types";
 
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
+// Empty = same origin: Next.js proxies /api/* to the backend (see next.config.ts), so the app is
+// served from one public URL. Set NEXT_PUBLIC_API_URL to call the API directly (local dev, Docker).
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 const TOKEN_KEY = "rudra_token";
 const USER_KEY = "rudra_user";
 
