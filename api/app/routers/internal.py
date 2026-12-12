@@ -90,7 +90,7 @@ def setup(request: Request) -> dict:
 
         schedule_id = QStash(s.qstash_token, base_url=s.qstash_url or None).schedule.create(
             destination=f"{s.api_public_url.rstrip('/')}/api/internal/sweep",
-            cron="* * * * *",
+            cron="*/5 * * * *",  # every 5 min: stays well inside the QStash free tier (1,000 msgs/day)
             schedule_id="rudra-sweeper",
             retries=1,
             label="sweeper",
