@@ -35,6 +35,7 @@ import { cn, errorMessage, fmtDate, fromNow, titleCase } from "@/lib/utils";
 
 const EDITABLE = ["draft", "pending_approval", "approved", "rejected"];
 const IN_FLIGHT = ["scheduled", "publishing"];
+const SOURCE_LABEL = { ai_generated: "AI generated", ai_regenerated: "AI regenerated", user_edit: "Manual edit" };
 
 function localDateTimeValue(d: Date) {
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -190,7 +191,7 @@ export default function PostDetailPage() {
           <Card>
             <CardHeader>
               <CardTitle>
-                {shown ? `Viewing version ${shown.version} (${titleCase(shown.source)})` : "Content"}
+                {shown ? `Viewing version ${shown.version} (${SOURCE_LABEL[shown.source]})` : "Content"}
               </CardTitle>
               <div className="flex gap-2">
                 {shown && (
@@ -336,7 +337,7 @@ export default function PostDetailPage() {
                 >
                   <span>
                     <span className="font-medium">v{v.version}</span>{" "}
-                    <span className="text-slate-500">{titleCase(v.source)}</span>
+                    <span className="text-slate-500">{SOURCE_LABEL[v.source]}</span>
                     {v.instruction && <span className="block truncate text-xs text-slate-400">“{v.instruction}”</span>}
                   </span>
                   <span className="shrink-0 text-xs text-slate-400">{fromNow(v.created_at)}</span>

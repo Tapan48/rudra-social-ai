@@ -46,7 +46,11 @@ export function PostPreview({
   imagePrompt?: string | null;
 }) {
   const text = variant?.text ?? "";
-  const handle = businessName.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const handle = businessName
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "");
   if (platform === "instagram") {
     return (
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
